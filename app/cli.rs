@@ -117,7 +117,7 @@ static DEFAULT_DATA_DIR: LazyLock<Option<PathBuf>> =
             tracing::warn!("Failed to resolve default data dir");
             None
         }
-        Some(data_dir) => Some(data_dir.join("plain_bitnames")),
+        Some(data_dir) => Some(data_dir.join("bitnames_ii")),
     });
 
 const DEFAULT_NET_ADDR: SocketAddr =

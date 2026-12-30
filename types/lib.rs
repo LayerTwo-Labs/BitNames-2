@@ -50,7 +50,7 @@ pub use transaction::{
 mod util;
 pub mod wallet;
 
-pub const THIS_SIDECHAIN: u8 = 2;
+pub const THIS_SIDECHAIN: u8 = 3;
 
 pub trait GetAddress {
     fn get_address(&self) -> Address;
