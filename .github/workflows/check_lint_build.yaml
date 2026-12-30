@@ -290,6 +290,10 @@ jobs:
 
       - name: Test
         run: cargo test --tests
+        env:
+          # LMDB locks fail on macOS if a process holds more than about 10 at
+          # once, which happens on runners with many cores
+          RUST_TEST_THREADS: "4"
 
       - name: Build
         run: cargo build --release --target ${{ matrix.name }}
