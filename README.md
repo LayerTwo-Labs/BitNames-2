@@ -1,4 +1,7 @@
-# BitNames
+# BitNames-2
+
+The redesigned BitNames, on a new chain. The first version is in
+[plain-bitnames](https://github.com/LayerTwo-Labs/plain-bitnames).
 
 ## Install
 

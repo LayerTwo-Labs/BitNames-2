@@ -264,7 +264,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     permissions:
       contents: write
-    timeout-minutes: 20
+    # A build without a cache takes longer than 20 minutes on some runners
+    timeout-minutes: 60
     steps:
       - name: Install windows-specific deps
         run: sudo apt install mingw-w64
@@ -299,8 +300,8 @@ jobs:
         run: |
           BITNAMES_APP_VERSION=$(cargo metadata --format-version 1 | \
             jq -er '.packages | map(select(.name == "plain_bitnames_app") | .version) | .[0]')
-          BITNAMES_APP_FILENAME="bitnames-${BITNAMES_APP_VERSION}-${{ matrix.name }}${{ matrix.binary-suffix }}"
-          BITNAMES_CLI_FILENAME="bitnames-cli-${BITNAMES_APP_VERSION}-${{ matrix.name }}${{ matrix.binary-suffix }}"
+          BITNAMES_APP_FILENAME="bitnames-2-${BITNAMES_APP_VERSION}-${{ matrix.name }}${{ matrix.binary-suffix }}"
+          BITNAMES_CLI_FILENAME="bitnames-2-cli-${BITNAMES_APP_VERSION}-${{ matrix.name }}${{ matrix.binary-suffix }}"
           if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$BITNAMES_APP_VERSION" ]; then
             echo "::error::tag $GITHUB_REF_NAME does not match Cargo.toml version $BITNAMES_APP_VERSION"
             exit 1
@@ -316,7 +317,7 @@ jobs:
           ln -fs "plain_bitnames_app_cli${{ matrix.binary-suffix }}" "${BITNAMES_CLI_FILENAME}"
           popd
 
-      - name: 'Upload Artifacts (bitnames)'
+      - name: 'Upload Artifacts (bitnames-2)'
         uses: actions/upload-artifact@v7
         with:
           name: ${{ env.BITNAMES_APP_FILENAME }}
@@ -326,15 +327,15 @@ jobs:
             target/${{ matrix.name }}/release/${{ env.BITNAMES_CLI_FILENAME }}
 
       # Input for the releases.ecash.com publisher: plain binary names plus a
-      # VERSION file. Named publish-bitnames-* so it can't match the artifact
-      # above (bitnames-<version>-<target>).
+      # VERSION file. Named publish-bitnames-2-* so it can't match the artifact
+      # above (bitnames-2-<version>-<target>).
       - name: 'Stage binaries for releases.ecash.com'
         run: |
           mkdir -p publish
           cp "target/${{ matrix.name }}/release/plain_bitnames_app${{ matrix.binary-suffix }}" \
-            "publish/bitnames${{ matrix.binary-suffix }}"
+            "publish/bitnames-2${{ matrix.binary-suffix }}"
           cp "target/${{ matrix.name }}/release/plain_bitnames_app_cli${{ matrix.binary-suffix }}" \
-            "publish/bitnames-cli${{ matrix.binary-suffix }}"
+            "publish/bitnames-2-cli${{ matrix.binary-suffix }}"
           if [ "$GITHUB_REF_TYPE" = tag ]; then
             printf '%s\n' "$BITNAMES_APP_VERSION" > publish/VERSION
           else
@@ -344,7 +345,7 @@ jobs:
       - name: 'Upload Artifacts (releases.ecash.com)'
         uses: actions/upload-artifact@v7
         with:
-          name: publish-bitnames-${{ matrix.name }}
+          name: publish-bitnames-2-${{ matrix.name }}
           if-no-files-found: error
           path: publish
 
@@ -388,10 +389,10 @@ jobs:
       attestations: write
     uses: ecash-com/releases/.github/workflows/publish.yml@a00ddba7a20020ef0a80219c9f63c6b1a8ddfd74
     with:
-      project: L2-S2-BitNames
+      project: L2-S2-BitNames-2
       channel: nightly
       zip-naming: versioned
-      artifact-pattern: publish-bitnames-*
+      artifact-pattern: publish-bitnames-2-*
       targets: |
         x86_64-unknown-linux-gnu
         x86_64-apple-darwin
@@ -444,11 +445,11 @@ jobs:
       attestations: write
     uses: ecash-com/releases/.github/workflows/publish.yml@a00ddba7a20020ef0a80219c9f63c6b1a8ddfd74
     with:
-      project: L2-S2-BitNames
+      project: L2-S2-BitNames-2
       channel: ${{ needs.tagged-release-version.outputs.channel }}
       release-id: ${{ needs.tagged-release-version.outputs.version }}
       zip-naming: versioned
-      artifact-pattern: publish-bitnames-*
+      artifact-pattern: publish-bitnames-2-*
       targets: |
         x86_64-unknown-linux-gnu
         x86_64-apple-darwin
@@ -493,26 +494,26 @@ jobs:
       - name: Create zip files for releases.drivechain.info
         run: |
           shopt -s extglob
-          mv bitnames-+([0-9]).+([0-9]).+([0-9])-x86_64-apple-darwin bitnames-latest-x86_64-apple-darwin
-          mv bitnames-cli-+([0-9]).+([0-9]).+([0-9])-x86_64-apple-darwin bitnames-cli-latest-x86_64-apple-darwin
-          zip L2-S2-BitNames-latest-x86_64-apple-darwin.zip \
-            bitnames-latest-x86_64-apple-darwin \
-            bitnames-cli-latest-x86_64-apple-darwin
-          mv bitnames-+([0-9]).+([0-9]).+([0-9])-aarch64-apple-darwin bitnames-latest-aarch64-apple-darwin
-          mv bitnames-cli-+([0-9]).+([0-9]).+([0-9])-aarch64-apple-darwin bitnames-cli-latest-aarch64-apple-darwin
-          zip L2-S2-BitNames-latest-aarch64-apple-darwin.zip \
-            bitnames-latest-aarch64-apple-darwin \
-            bitnames-cli-latest-aarch64-apple-darwin
-          mv bitnames-+([0-9]).+([0-9]).+([0-9])-x86_64-pc-windows-gnu.exe bitnames-latest-x86_64-pc-windows-gnu.exe
-          mv bitnames-cli-+([0-9]).+([0-9]).+([0-9])-x86_64-pc-windows-gnu.exe bitnames-cli-latest-x86_64-pc-windows-gnu.exe
-          zip L2-S2-BitNames-latest-x86_64-pc-windows-gnu.zip \
-            bitnames-latest-x86_64-pc-windows-gnu.exe \
-            bitnames-cli-latest-x86_64-pc-windows-gnu.exe
-          mv bitnames-+([0-9]).+([0-9]).+([0-9])-x86_64-unknown-linux-gnu bitnames-latest-x86_64-unknown-linux-gnu
-          mv bitnames-cli-+([0-9]).+([0-9]).+([0-9])-x86_64-unknown-linux-gnu bitnames-cli-latest-x86_64-unknown-linux-gnu
-          zip L2-S2-BitNames-latest-x86_64-unknown-linux-gnu.zip \
-            bitnames-latest-x86_64-unknown-linux-gnu \
-            bitnames-cli-latest-x86_64-unknown-linux-gnu
+          mv bitnames-2-+([0-9]).+([0-9]).+([0-9])-x86_64-apple-darwin bitnames-2-latest-x86_64-apple-darwin
+          mv bitnames-2-cli-+([0-9]).+([0-9]).+([0-9])-x86_64-apple-darwin bitnames-2-cli-latest-x86_64-apple-darwin
+          zip L2-S2-BitNames-2-latest-x86_64-apple-darwin.zip \
+            bitnames-2-latest-x86_64-apple-darwin \
+            bitnames-2-cli-latest-x86_64-apple-darwin
+          mv bitnames-2-+([0-9]).+([0-9]).+([0-9])-aarch64-apple-darwin bitnames-2-latest-aarch64-apple-darwin
+          mv bitnames-2-cli-+([0-9]).+([0-9]).+([0-9])-aarch64-apple-darwin bitnames-2-cli-latest-aarch64-apple-darwin
+          zip L2-S2-BitNames-2-latest-aarch64-apple-darwin.zip \
+            bitnames-2-latest-aarch64-apple-darwin \
+            bitnames-2-cli-latest-aarch64-apple-darwin
+          mv bitnames-2-+([0-9]).+([0-9]).+([0-9])-x86_64-pc-windows-gnu.exe bitnames-2-latest-x86_64-pc-windows-gnu.exe
+          mv bitnames-2-cli-+([0-9]).+([0-9]).+([0-9])-x86_64-pc-windows-gnu.exe bitnames-2-cli-latest-x86_64-pc-windows-gnu.exe
+          zip L2-S2-BitNames-2-latest-x86_64-pc-windows-gnu.zip \
+            bitnames-2-latest-x86_64-pc-windows-gnu.exe \
+            bitnames-2-cli-latest-x86_64-pc-windows-gnu.exe
+          mv bitnames-2-+([0-9]).+([0-9]).+([0-9])-x86_64-unknown-linux-gnu bitnames-2-latest-x86_64-unknown-linux-gnu
+          mv bitnames-2-cli-+([0-9]).+([0-9]).+([0-9])-x86_64-unknown-linux-gnu bitnames-2-cli-latest-x86_64-unknown-linux-gnu
+          zip L2-S2-BitNames-2-latest-x86_64-unknown-linux-gnu.zip \
+            bitnames-2-latest-x86_64-unknown-linux-gnu \
+            bitnames-2-cli-latest-x86_64-unknown-linux-gnu
 
       - name: Upload release assets to releases.drivechain.info
         uses: appleboy/scp-action@v1
@@ -521,5 +522,5 @@ jobs:
           username: root
           password: ${{ secrets.RELEASES_SERVER_PW }}
           port: 22
-          source: 'L2-S2-BitNames-latest-*.zip'
+          source: 'L2-S2-BitNames-2-latest-*.zip'
           target: '/var/www/html/'

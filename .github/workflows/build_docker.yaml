@@ -28,7 +28,7 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: |
-            ghcr.io/${{ github.repository_owner }}/bitnames
+            ghcr.io/${{ github.repository_owner }}/bitnames-2
           # generate Docker tags based on the following events/attributes
           tags: |
             # creates a tag for each push
@@ -62,5 +62,5 @@ jobs:
           #
           # https://docs.docker.com/build/ci/github-actions/cache/#inline-cache
           # prettier-ignore
-          cache-from: type=registry,ref=ghcr.io/${{ github.repository_owner }}/bitnames:latest
+          cache-from: type=registry,ref=ghcr.io/${{ github.repository_owner }}/bitnames-2:latest
           cache-to: type=inline
