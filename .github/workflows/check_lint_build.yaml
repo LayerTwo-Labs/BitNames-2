@@ -376,6 +376,10 @@ jobs:
           fail_on_unmatched_files: true
           prerelease: ${{ steps.parse-git-tag-name-semver.outputs.prerelease != '' }}
 
+  # Off for now: this repository only uploads to releases.drivechain.info. To
+  # turn it on, add the R2_* secrets and set the repository variable
+  # PUBLISH_RELEASES_ECASH_COM to `true`.
+  #
   # Signed, immutable builds on releases.ecash.com. Pin the publisher to a
   # commit SHA and bump it through a reviewed PR: the pinned revision decides
   # what gets signed under this repository's identity. Needs a `releases`
@@ -384,6 +388,7 @@ jobs:
     name: Publish to releases.ecash.com
     needs: [test-build-release]
     if: >-
+      vars.PUBLISH_RELEASES_ECASH_COM == 'true' &&
       github.repository_owner == 'LayerTwo-Labs' &&
       github.ref_type == 'branch' && github.ref_name == 'master' &&
       contains(fromJSON('["push", "workflow_dispatch"]'), github.event_name)
@@ -441,6 +446,7 @@ jobs:
     name: Publish tagged release to releases.ecash.com
     needs: [test-build-release, tagged-release-version]
     if: >-
+      vars.PUBLISH_RELEASES_ECASH_COM == 'true' &&
       github.repository_owner == 'LayerTwo-Labs' && github.ref_type == 'tag' &&
       github.event_name == 'push'
     permissions:
