@@ -398,7 +398,7 @@ jobs:
       attestations: write
     uses: ecash-com/releases/.github/workflows/publish.yml@a00ddba7a20020ef0a80219c9f63c6b1a8ddfd74
     with:
-      project: L2-S2-BitNames-2
+      project: L2-S3-BitNames-2
       channel: nightly
       zip-naming: versioned
       artifact-pattern: publish-bitnames-2-*
@@ -455,7 +455,7 @@ jobs:
       attestations: write
     uses: ecash-com/releases/.github/workflows/publish.yml@a00ddba7a20020ef0a80219c9f63c6b1a8ddfd74
     with:
-      project: L2-S2-BitNames-2
+      project: L2-S3-BitNames-2
       channel: ${{ needs.tagged-release-version.outputs.channel }}
       release-id: ${{ needs.tagged-release-version.outputs.version }}
       zip-naming: versioned
@@ -506,22 +506,22 @@ jobs:
           shopt -s extglob
           mv bitnames-2-+([0-9]).+([0-9]).+([0-9])-x86_64-apple-darwin bitnames-2-latest-x86_64-apple-darwin
           mv bitnames-2-cli-+([0-9]).+([0-9]).+([0-9])-x86_64-apple-darwin bitnames-2-cli-latest-x86_64-apple-darwin
-          zip L2-S2-BitNames-2-latest-x86_64-apple-darwin.zip \
+          zip L2-S3-BitNames-2-latest-x86_64-apple-darwin.zip \
             bitnames-2-latest-x86_64-apple-darwin \
             bitnames-2-cli-latest-x86_64-apple-darwin
           mv bitnames-2-+([0-9]).+([0-9]).+([0-9])-aarch64-apple-darwin bitnames-2-latest-aarch64-apple-darwin
           mv bitnames-2-cli-+([0-9]).+([0-9]).+([0-9])-aarch64-apple-darwin bitnames-2-cli-latest-aarch64-apple-darwin
-          zip L2-S2-BitNames-2-latest-aarch64-apple-darwin.zip \
+          zip L2-S3-BitNames-2-latest-aarch64-apple-darwin.zip \
             bitnames-2-latest-aarch64-apple-darwin \
             bitnames-2-cli-latest-aarch64-apple-darwin
           mv bitnames-2-+([0-9]).+([0-9]).+([0-9])-x86_64-pc-windows-gnu.exe bitnames-2-latest-x86_64-pc-windows-gnu.exe
           mv bitnames-2-cli-+([0-9]).+([0-9]).+([0-9])-x86_64-pc-windows-gnu.exe bitnames-2-cli-latest-x86_64-pc-windows-gnu.exe
-          zip L2-S2-BitNames-2-latest-x86_64-pc-windows-gnu.zip \
+          zip L2-S3-BitNames-2-latest-x86_64-pc-windows-gnu.zip \
             bitnames-2-latest-x86_64-pc-windows-gnu.exe \
             bitnames-2-cli-latest-x86_64-pc-windows-gnu.exe
           mv bitnames-2-+([0-9]).+([0-9]).+([0-9])-x86_64-unknown-linux-gnu bitnames-2-latest-x86_64-unknown-linux-gnu
           mv bitnames-2-cli-+([0-9]).+([0-9]).+([0-9])-x86_64-unknown-linux-gnu bitnames-2-cli-latest-x86_64-unknown-linux-gnu
-          zip L2-S2-BitNames-2-latest-x86_64-unknown-linux-gnu.zip \
+          zip L2-S3-BitNames-2-latest-x86_64-unknown-linux-gnu.zip \
             bitnames-2-latest-x86_64-unknown-linux-gnu \
             bitnames-2-cli-latest-x86_64-unknown-linux-gnu
 
@@ -532,5 +532,5 @@ jobs:
           username: root
           password: ${{ secrets.RELEASES_SERVER_PW }}
           port: 22
-          source: 'L2-S2-BitNames-2-latest-*.zip'
+          source: 'L2-S3-BitNames-2-latest-*.zip'
           target: '/var/www/html/'
